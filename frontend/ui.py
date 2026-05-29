@@ -12,8 +12,18 @@ st.title("🌾 AI Crop Advisor")
 st.sidebar.title("📜 History")
 
 try:
-    history_response = requests.get("http://127.0.0.1:8000/history")
-    history_data = history_response.json() if history_response.status_code == 200 else []
+    BACKEND_URL = "https://agri-crop-advisor-production.up.railway.app"
+
+    history_response = requests.get(
+        f"{BACKEND_URL}/history",
+        timeout=30
+    )
+
+    history_data = (
+        history_response.json()
+        if history_response.status_code == 200
+        else []
+    )
 
     if len(history_data) == 0:
         st.sidebar.info("No history found")
@@ -62,7 +72,7 @@ if "selected_history" in st.session_state:
 
 # FIX: Clear the session state when history is deleted to prevent "Ghost" data showing
 if st.sidebar.button("🗑 Clear History"):
-    requests.delete("http://127.0.0.1:8000/history")
+    requests.delete(f"{BACKEND_URL}/history")
     
     if "selected_history" in st.session_state:
         del st.session_state["selected_history"]
@@ -103,9 +113,10 @@ if st.button("🔍 Analyze"):
 
             try:
                 response = requests.post(
-                    "http://127.0.0.1:8000/analyze",
+                    f"{BACKEND_URL}/analyze",
                     data=data,
-                    files=files
+                    files=files,
+                    timeout=120
                 )
             except Exception as e:
                 st.error(f"Backend connection failed: {e}")
