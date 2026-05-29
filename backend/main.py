@@ -26,9 +26,10 @@ def cleanup_file(filepath: str):
 def home():
     return {"message": "AI Crop Advisor Backend Running"}
 
+
 @app.post("/analyze")
 async def analyze_crop(
-    background_tasks: BackgroundTasks, # Added background tasks for cleanup
+    background_tasks: BackgroundTasks,
     query: str = Form(...),
     city: str = Form(...),
     image: UploadFile = File(None)
@@ -42,11 +43,9 @@ async def analyze_crop(
 
         with open(image_path, "wb") as buffer:
             shutil.copyfileobj(image.file, buffer)
-            
-        # Schedule the image to be deleted AFTER the response is sent to the frontend
+
         background_tasks.add_task(cleanup_file, image_path)
 
-    # Initial LangGraph state
     initial_state = {
         "agent_id": "farmer_001",
         "field_id": "field_001",
@@ -57,18 +56,26 @@ async def analyze_crop(
         "city": city
     }
 
+    import time
+
     try:
-        # Run the Multi-Agent System
+        start = time.time()
+
         result = langgraph_app.invoke(initial_state)
+
+        print(
+            "TOTAL LANGGRAPH TIME:",
+            time.time() - start
+        )
+
     except Exception as e:
         return {
             "status": "failed",
             "error": str(e)
         }
-        
+
     analysis = result.get("analysis", {})
 
-    # Save to SQLite Database
     try:
         save_history(
             query=query,
@@ -79,11 +86,10 @@ async def analyze_crop(
         )
     except Exception as e:
         print("History Save Error:", e)
-        
+
     return {
         "result": result
     }
-
 @app.get("/history")
 def history():
     try:

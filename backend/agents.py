@@ -7,8 +7,11 @@ load_dotenv()
 from openai import OpenAI
 import base64
 import json
+import time
 from backend.weather_agent import get_weather
 from langgraph.graph import StateGraph, END
+from PIL import Image
+import io
 
 # Initialize OpenAI client (using OpenRouter)
 client = OpenAI(
@@ -19,8 +22,26 @@ client = OpenAI(
 sim = AgriSimulator()
 
 def encode_image(image_path):
-    with open(image_path, "rb") as f:
-        return base64.b64encode(f.read()).decode("utf-8")
+    # Use 'with' to ensure the file safely closes after reading
+    with Image.open(image_path) as img:
+        
+        # FIX: If the image is a PNG with transparency (RGBA), convert it to standard RGB
+        if img.mode in ("RGBA", "P"):
+            img = img.convert("RGB")
+
+        # Reduce image size
+        img.thumbnail((512, 512))
+
+        buffer = io.BytesIO()
+
+        img.save(
+            buffer,
+            format="JPEG",
+            quality=40,
+            optimize=True
+        )
+
+        return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 def weather_node(state: AgriState):
     weather = get_weather(state["city"])
@@ -36,7 +57,7 @@ def scout_node(state: AgriState) -> dict:
     query = state["logs"][0].lower()
     has_image = bool(state.get("image_path"))
 
-    # FIX: If the user uploads an image, we MUST trigger the AI planner to look at it.
+    # If the user uploads an image, we MUST trigger the AI planner to look at it.
     if "yellow" in query or "spots" in query or "disease" in query or has_image:
         health_score = 0.4
         anomalies = ["Anomaly detected from text input or image analysis required"]
@@ -58,7 +79,6 @@ def planner_node(state: AgriState) -> dict:
     image_path = state.get("image_path")
 
     if state["health_score"] < 0.7:
-        # FIX: Much stricter prompt to prevent generic/repeated predictions
         prompt = f"""
 You are an expert agricultural AI. Analyze the specific crop issue based STRICTLY on the provided image and user query. Do NOT guess generic diseases.
 
@@ -102,6 +122,7 @@ Rules:
         
         if image_path:
             base64_image = encode_image(image_path)
+
             content.append({
                 "type": "image_url",
                 "image_url": {
@@ -109,12 +130,13 @@ Rules:
                 }
             })
 
-        # FIX: Added temperature=0.2 and max_tokens=800 to prevent API credit errors
+        start = time.time()
+
         response = client.chat.completions.create(
             model="openai/gpt-4o-mini",
-            temperature=0.2, 
-            max_tokens=800,
-            response_format={"type": "json_object"}, 
+            temperature=0.2,
+            max_tokens=250,
+            response_format={"type": "json_object"},
             messages=[
                 {
                     "role": "user",
@@ -122,6 +144,8 @@ Rules:
                 }
             ]
         )
+
+        print("LLM TIME:", time.time() - start)
 
         result_text = response.choices[0].message.content.strip()
 
