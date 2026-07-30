@@ -1,9 +1,9 @@
 import streamlit as st
 import requests
 
-st.set_page_config(page_title="AI Crop Advisor", layout="centered")
+st.set_page_config(page_title="GreenGuide AI", layout="centered")
 
-st.title("🌾 AI Crop Advisor")
+st.title("🌱 GreenGuide AI")
 
 # =========================
 # SIDEBAR HISTORY
