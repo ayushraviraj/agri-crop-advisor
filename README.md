@@ -1,56 +1,153 @@
-# AI Crop Advisor
+# 🌱 GreenGuide AI
 
-## Overview
+> **An AI-powered Multi-Agent Crop Disease Diagnosis and Advisory System built with LangGraph, FastAPI, and Streamlit.**
 
-AI Crop Advisor is a multi-agent crop advisory system that helps farmers identify crop diseases using text and image inputs. The system integrates weather information and provides treatment and prevention recommendations.
+GreenGuide AI helps users identify crop diseases using crop images and symptoms. It uses a LangGraph-based multi-agent workflow along with real-time weather information to generate disease predictions, treatment recommendations, and preventive measures.
 
-## Features
+---
 
-* Crop disease analysis
-* Image-based diagnosis
-* Weather-aware recommendations
-* Multi-agent workflow using LangGraph
-* FastAPI backend
-* Streamlit frontend
-* SQLite history tracking
-* Previous analysis retrieval
+## ✨ Features
 
-## Tech Stack
+- 📸 Crop image and symptom-based disease analysis
+- 🦠 AI-powered disease prediction with confidence score
+- 💊 Treatment and prevention recommendations
+- 🌦️ Real-time weather integration
+- 🤖 Multi-agent workflow using LangGraph
+- ⚡ FastAPI backend
+- 🖥️ Streamlit frontend
+- 💾 SQLite-based analysis history
 
-* Python
-* FastAPI
-* Streamlit
-* LangGraph
-* SQLite
-* OpenRouter API
-* OpenWeather API
+---
 
-## Architecture
+## 📸 Screenshots
 
-Frontend (Streamlit)
-→ FastAPI Backend
-→ LangGraph Multi-Agent System
-→ Weather API + AI Model
-→ SQLite Database
+### 🏠 Home
 
-## Agents
+![Home](screenshots/home.png)
 
-* Weather Agent
-* Scout Agent
-* Planner Agent
-* Safety Agent
-* Executor Agent
+### 🌿 Crop Analysis
 
-## Setup
+![Crop Analysis](screenshots/img1.png)
 
-Install dependencies:
+### 🌦️ Disease & Weather Analysis
 
+![Disease Analysis](screenshots/img2.png)
+
+### 💊 Treatment & Prevention
+
+![Treatment](screenshots/img3.png)
+
+---
+
+## 🤖 Multi-Agent Workflow
+
+```text
+User Input
+    ↓
+Scout Agent
+    ↓
+Planner Agent
+    ↓
+Safety Verifier
+    ↓
+Execution Agent
+    ↓
+Crop Recommendation
+```
+
+The system also includes a **Rollback Agent** for handling unsafe or failed execution and a **Weather Agent** for retrieving current environmental conditions.
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Technology |
+|----------|------------|
+| Language | Python |
+| Backend | FastAPI |
+| Frontend | Streamlit |
+| Multi-Agent | LangGraph |
+| AI Framework | LangChain |
+| Database | SQLite |
+| Weather | Weather API |
+
+---
+
+## 📂 Project Structure
+
+```text
+GreenGuide-AI/
+│
+├── backend/
+│   ├── agents.py
+│   ├── main.py
+│   ├── simulator.py
+│   ├── state.py
+│   └── weather_agent.py
+│
+├── database/
+│   └── database.py
+│
+├── frontend/
+│   └── ui.py
+│
+├── screenshots/
+│   ├── home.png
+│   ├── img1.png
+│   ├── img2.png
+│   └── img3.png
+│
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## 🚀 Run Locally
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/ayushraviraj/GreenGuide-AI.git
+cd GreenGuide-AI
+```
+
+### 2. Install Dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-Run Backend:
+### 3. Add Environment Variables
 
-uvicorn backend.main:app --reload
+Create a `.env` file in the project root and add the required API keys.
 
-Run Frontend:
+> ⚠️ Never commit your `.env` file or API keys to GitHub.
 
+### 4. Start FastAPI Backend
+
+```bash
+python -m uvicorn backend.main:app --reload
+```
+
+### 5. Start Streamlit Frontend
+
+Open another terminal and run:
+
+```bash
 streamlit run frontend/ui.py
+```
+
+---
+
+## 👨‍💻 Author
+
+**Ayush Raviraj**
+
+GitHub: https://github.com/ayushraviraj
+
+---
+
+## ⭐ Support
+
+If you found **GreenGuide AI** useful, consider giving the repository a ⭐.
