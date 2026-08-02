@@ -3,8 +3,8 @@ import requests
 
 st.set_page_config(page_title="GreenGuide AI", layout="centered")
 
-st.title("🌱 GreenGuide AI")
-
+st.header("🌱 GreenGuide AI")
+st.caption("AI-powered Crop Disease Diagnosis & Advisory")
 # =========================
 # SIDEBAR HISTORY
 # =========================
@@ -12,7 +12,7 @@ st.title("🌱 GreenGuide AI")
 st.sidebar.title("📜 History")
 
 try:
-    BACKEND_URL = "https://agri-crop-advisor-production.up.railway.app"
+    BACKEND_URL = "http://127.0.0.1:8000"
 
     history_response = requests.get(
         f"{BACKEND_URL}/history",
